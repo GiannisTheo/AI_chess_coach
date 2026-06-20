@@ -7,10 +7,12 @@
 3. Picks the top 3 critical moves per game
 4. Uses LangChain only for the final coaching comments
 5. Writes a PDF report to `report.pdf`
+6. Can also run a minimal Streamlit UI for Lichess-based reports
 
 ## Files
 
 - `main.py`: CLI entrypoint
+- `app.py`: minimal Streamlit UI
 - `stockfish_coach/game_sources.py`: PGN and Lichess loaders
 - `stockfish_coach/analysis.py`: Stockfish analysis and move classification
 - `stockfish_coach/coaching.py`: final LangChain prompt and LLM call
@@ -57,6 +59,23 @@ Optional:
 
 - `--stockfish-path /path/to/stockfish`
 - `--model gpt-4o-mini`
+
+## UI
+
+Run the minimal Streamlit app:
+
+```bash
+streamlit run app.py
+```
+
+The UI lets you enter:
+
+- Lichess account
+- Number of recent games
+- Time format
+- Stockfish depth
+
+It then generates and displays the PDF report in the browser.
 
 ## Notes
 
