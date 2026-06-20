@@ -24,4 +24,6 @@ class GameAnalysis:
     headers: dict[str, str]
     moves: list[MoveAnalysis]
     critical_moves: list[MoveAnalysis]
+    focus_player: str | None = None
+    focus_side: str | None = None
     coach_comments: dict[tuple[int, str], str] = field(default_factory=dict)

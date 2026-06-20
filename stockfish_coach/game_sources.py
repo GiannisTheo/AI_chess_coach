@@ -8,6 +8,7 @@ import requests
 
 
 LICHESS_EXPORT_URL = "https://lichess.org/api/games/user/{username}"
+LICHESS_TIME_CONTROLS = ("bullet", "blitz", "rapid", "classical")
 
 
 def _read_games(handle) -> list[chess.pgn.Game]:
@@ -33,21 +34,35 @@ def load_games_from_pgn_file(pgn_path: str) -> list[chess.pgn.Game]:
     return games
 
 
-def fetch_lichess_games(username: str, max_games: int, timeout: int = 30) -> list[chess.pgn.Game]:
+def fetch_lichess_games(
+    username: str,
+    max_games: int,
+    time_control: str | None = None,
+    timeout: int = 30,
+) -> list[chess.pgn.Game]:
     if not username.strip():
         raise ValueError("Lichess username cannot be empty.")
     if max_games <= 0:
         raise ValueError("--max-games must be greater than 0.")
+    if time_control is not None and time_control not in LICHESS_TIME_CONTROLS:
+        raise ValueError(
+            f"Unsupported Lichess time control: {time_control}. "
+            f"Choose one of: {', '.join(LICHESS_TIME_CONTROLS)}"
+        )
+
+    params = {
+        "max": max_games,
+        "moves": "true",
+        "tags": "true",
+        "opening": "true",
+        "finished": "true",
+    }
+    if time_control:
+        params["perfType"] = time_control
 
     response = requests.get(
         LICHESS_EXPORT_URL.format(username=username),
-        params={
-            "max": max_games,
-            "moves": "true",
-            "tags": "true",
-            "opening": "true",
-            "finished": "true",
-        },
+        params=params,
         headers={
             "Accept": "application/x-chess-pgn",
             "User-Agent": "stockfish-coach/0.1",

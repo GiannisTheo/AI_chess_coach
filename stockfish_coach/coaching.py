@@ -22,6 +22,8 @@ PROMPT = ChatPromptTemplate.from_messages(
         (
             "human",
             "Game headers:\n{headers}\n\n"
+            "Player of interest: {focus_player}\n"
+            "Player side: {focus_side}\n\n"
             "Critical moves:\n{critical_moves}\n\n"
             "Return a JSON object with this shape only:\n"
             "{{\n"
@@ -34,7 +36,8 @@ PROMPT = ChatPromptTemplate.from_messages(
             "  ]\n"
             "}}\n\n"
             "Write one short comment for each critical move. "
-            "Each comment should explain what the engine data says, why the moment matters, "
+            "Treat the player of interest as the perspective for the advice. "
+            "Each comment should explain what the engine data says, why the moment matters for that player, "
             "and one practical training takeaway. "
             "Do not do fresh chess analysis.",
         ),
@@ -58,6 +61,8 @@ def generate_coaching_comments(game_report: GameAnalysis, model: str) -> dict[tu
     response = chain.invoke(
         {
             "headers": json.dumps(game_report.headers, indent=2),
+            "focus_player": game_report.focus_player or "None",
+            "focus_side": game_report.focus_side or "None",
             "critical_moves": json.dumps([asdict(move) for move in game_report.critical_moves], indent=2),
         }
     )

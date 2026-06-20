@@ -75,6 +75,12 @@ def _game_summary(index: int, total: int, headers: dict[str, str]) -> str:
     )
 
 
+def _critical_section_title(report: GameAnalysis) -> str:
+    if report.focus_player:
+        return f"Top 3 Critical Moments for {report.focus_player}"
+    return "Top 3 Critical Moves"
+
+
 def _append_move(story: list, move: MoveAnalysis, coach_comments: dict[tuple[int, str], str], styles) -> None:
     story.extend(
         [
@@ -127,7 +133,7 @@ def build_pdf_report(output_path: Path, report_title: str, game_reports: list[Ga
             [
                 Paragraph(escape(_game_summary(index, total_games, report.headers)), styles["BodyText"]),
                 Spacer(1, 0.15 * inch),
-                Paragraph("Top 3 Critical Moves", styles["SectionTitle"]),
+                Paragraph(escape(_critical_section_title(report)), styles["SectionTitle"]),
             ]
         )
 

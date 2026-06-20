@@ -8,7 +8,7 @@ from stockfish_coach.game_sources import load_games_from_pgn_file
 
 def analyze_game(pgn_path: str, stockfish_path: str, depth: int) -> tuple[dict, list[dict]]:
     games = load_games_from_pgn_file(pgn_path)
-    report = analyze_games(games[:1], stockfish_path, depth, critical_limit=3)[0]
+    report = analyze_games(games[:1], stockfish_path, depth, critical_limit=3, focus_player=None)[0]
     return report.headers, [asdict(move) for move in report.moves]
 
 

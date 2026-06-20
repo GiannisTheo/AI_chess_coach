@@ -59,9 +59,27 @@ def verify_stockfish_path(stockfish_path: str) -> Path:
     return engine_file
 
 
-def top_critical_moves(moves: list[MoveAnalysis], limit: int = 3) -> list[MoveAnalysis]:
-    critical_rows = [move for move in moves if move.classification != "normal"]
-    rows = critical_rows or moves
+def _resolve_focus_side(headers: dict[str, str], focus_player: str | None) -> str | None:
+    if not focus_player:
+        return None
+    white = headers.get("White", "").strip().lower()
+    black = headers.get("Black", "").strip().lower()
+    player = focus_player.strip().lower()
+    if player == white:
+        return "White"
+    if player == black:
+        return "Black"
+    return None
+
+
+def top_critical_moves(
+    moves: list[MoveAnalysis],
+    limit: int = 3,
+    focus_side: str | None = None,
+) -> list[MoveAnalysis]:
+    candidate_moves = [move for move in moves if move.side == focus_side] if focus_side else moves
+    critical_rows = [move for move in candidate_moves if move.classification != "normal"]
+    rows = critical_rows or candidate_moves or moves
     return sorted(rows, key=lambda move: move.eval_loss_cp, reverse=True)[:limit]
 
 
@@ -70,7 +88,15 @@ def _analyze_single_game(
     engine: chess.engine.SimpleEngine,
     depth: int,
     critical_limit: int,
+    focus_player: str | None,
 ) -> GameAnalysis:
+    headers = dict(game.headers)
+    focus_side = _resolve_focus_side(headers, focus_player)
+    if focus_player and focus_side is None:
+        raise ValueError(
+            f"Could not match player '{focus_player}' to White or Black in game headers: "
+            f"{headers.get('White', 'Unknown')} vs {headers.get('Black', 'Unknown')}"
+        )
     board = game.board()
     moves: list[MoveAnalysis] = []
 
@@ -113,9 +139,11 @@ def _analyze_single_game(
         )
 
     return GameAnalysis(
-        headers=dict(game.headers),
+        headers=headers,
         moves=moves,
-        critical_moves=top_critical_moves(moves, limit=critical_limit),
+        critical_moves=top_critical_moves(moves, limit=critical_limit, focus_side=focus_side),
+        focus_player=focus_player,
+        focus_side=focus_side,
     )
 
 
@@ -124,13 +152,20 @@ def analyze_games(
     stockfish_path: str,
     depth: int,
     critical_limit: int = 3,
+    focus_player: str | None = None,
 ) -> list[GameAnalysis]:
     engine_file = verify_stockfish_path(stockfish_path)
 
     try:
         with chess.engine.SimpleEngine.popen_uci(str(engine_file)) as engine:
             return [
-                _analyze_single_game(game, engine, depth=depth, critical_limit=critical_limit)
+                _analyze_single_game(
+                    game,
+                    engine,
+                    depth=depth,
+                    critical_limit=critical_limit,
+                    focus_player=focus_player,
+                )
                 for game in games
             ]
     except (FileNotFoundError, OSError) as exc:

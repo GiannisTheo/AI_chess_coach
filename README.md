@@ -47,6 +47,12 @@ Analyze the last `K` public Lichess games for a user:
 python3 main.py --lichess-user MagnusCarlsen --max-games 3 --depth 12 --output report.pdf
 ```
 
+Analyze only blitz, bullet, rapid, or classical Lichess games:
+
+```bash
+python3 main.py --lichess-user MagnusCarlsen --max-games 3 --lichess-time-control blitz --depth 12 --output report.pdf
+```
+
 Optional:
 
 - `--stockfish-path /path/to/stockfish`
@@ -55,6 +61,8 @@ Optional:
 ## Notes
 
 - Lichess fetching uses the public user games export endpoint and only needs a username for public games.
+- `--lichess-time-control` maps to the Lichess `perfType` filter and supports `bullet`, `blitz`, `rapid`, and `classical`.
+- For Lichess reports, critical moments are selected only from the target user's own moves, not the opponent's.
 - Stockfish defaults to `/usr/games/stockfish`, which matches the common Ubuntu/WSL install path.
 - Stockfish must be a local executable file.
 - `--pgn` and `--lichess-user` are mutually exclusive.
